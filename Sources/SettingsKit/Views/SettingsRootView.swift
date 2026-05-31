@@ -108,6 +108,11 @@ public struct SettingsRootView: View {
                 window.collectionBehavior.remove(.fullScreenPrimary)
                 window.standardWindowButton(.zoomButton)?.isEnabled = false
             }
+            // Lock the sidebar so its divider can't be dragged (which would
+            // otherwise clip the column). Only when a fixed width is requested.
+            if case let .fixed(sidebar) = sidebarWidth {
+                pinSidebar(in: window, to: sidebar)
+            }
         })
     }
 

@@ -51,3 +51,58 @@ struct WindowAccessor: NSViewRepresentable {
         DispatchQueue.main.async { if let window = nsView.window { configure(window) } }
     }
 }
+
+/// Pins the sidebar column to a fixed width and makes the divider
+/// non-draggable / non-collapsible.
+///
+/// `navigationSplitViewColumnWidth(min:ideal:max:)` only *hints* the width — the
+/// divider stays draggable, and dragging it desyncs the column frame from its
+/// (still ~fixed-width) content, which clips the sidebar. SwiftUI's
+/// `NavigationSplitView` is backed by an `NSSplitViewController`, so the durable
+/// fix is to clamp the sidebar `NSSplitViewItem`'s `minimumThickness` ==
+/// `maximumThickness` and disable collapse. Re-applied on every SwiftUI update
+/// (cheap, idempotent), which also heals any reset SwiftUI does on its own.
+@MainActor
+func pinSidebar(in window: NSWindow, to width: CGFloat) {
+    guard let splitView = firstSplitView(in: window.contentView) else { return }
+
+    // Preferred path: the controller-level API truly locks the pane.
+    if let controller = enclosingSplitViewController(of: splitView),
+       let sidebar = controller.splitViewItems.first {
+        if sidebar.minimumThickness != width { sidebar.minimumThickness = width }
+        if sidebar.maximumThickness != width { sidebar.maximumThickness = width }
+        sidebar.canCollapse = false
+        return
+    }
+
+    // Fallback: pin the sidebar subview's width directly.
+    if let sidebarView = splitView.arrangedSubviews.first {
+        for constraint in sidebarView.constraints where constraint.identifier == "SK.sidebarWidth" {
+            constraint.isActive = false
+        }
+        let constraint = sidebarView.widthAnchor.constraint(equalToConstant: width)
+        constraint.identifier = "SK.sidebarWidth"
+        constraint.priority = NSLayoutConstraint.Priority(999)
+        constraint.isActive = true
+    }
+}
+
+@MainActor
+private func firstSplitView(in view: NSView?) -> NSSplitView? {
+    guard let view else { return nil }
+    if let split = view as? NSSplitView { return split }
+    for subview in view.subviews {
+        if let found = firstSplitView(in: subview) { return found }
+    }
+    return nil
+}
+
+@MainActor
+private func enclosingSplitViewController(of splitView: NSSplitView) -> NSSplitViewController? {
+    var responder: NSResponder? = splitView
+    while let current = responder {
+        if let controller = current as? NSSplitViewController { return controller }
+        responder = current.nextResponder
+    }
+    return splitView.delegate as? NSSplitViewController
+}
