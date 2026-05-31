@@ -32,15 +32,25 @@ public struct SettingsRootView: View {
     private let appName: String
     private let appSubtitle: String?
     private let logo: Image?
+    private let width: SKWindowWidth
+    private let sidebarWidth: SKWindowWidth
+    private let minHeight: CGFloat
+    private let idealHeight: CGFloat
 
     public init(
         store: SettingsStore = .standard,
         appName: String = "",
         appSubtitle: String? = nil,
         logo: Image? = nil,
+        width: SKWindowWidth = .fixed(740),
+        sidebarWidth: SKWindowWidth = .fixed(220),
+        minHeight: CGFloat = 480,
+        idealHeight: CGFloat = 600,
         @SettingsPaneBuilder panes: () -> [SettingsPane]
     ) {
-        self.init(store: store, appName: appName, appSubtitle: appSubtitle, logo: logo, panes: panes())
+        self.init(store: store, appName: appName, appSubtitle: appSubtitle, logo: logo,
+                  width: width, sidebarWidth: sidebarWidth, minHeight: minHeight,
+                  idealHeight: idealHeight, panes: panes())
     }
 
     /// Array-based initializer for dynamically assembled panes.
@@ -49,6 +59,10 @@ public struct SettingsRootView: View {
         appName: String = "",
         appSubtitle: String? = nil,
         logo: Image? = nil,
+        width: SKWindowWidth = .fixed(740),
+        sidebarWidth: SKWindowWidth = .fixed(220),
+        minHeight: CGFloat = 480,
+        idealHeight: CGFloat = 600,
         panes built: [SettingsPane]
     ) {
         _store = State(initialValue: store)
@@ -58,6 +72,10 @@ public struct SettingsRootView: View {
         self.appName = appName
         self.appSubtitle = appSubtitle
         self.logo = logo
+        self.width = width
+        self.sidebarWidth = sidebarWidth
+        self.minHeight = minHeight
+        self.idealHeight = idealHeight
     }
 
     public var body: some View {
@@ -69,7 +87,8 @@ public struct SettingsRootView: View {
                 searchText: $searchText,
                 appName: appName,
                 appSubtitle: appSubtitle,
-                logo: logo
+                logo: logo,
+                columnWidth: sidebarWidth
             )
             .toolbar(removing: .sidebarToggle)
         } detail: {
@@ -77,7 +96,19 @@ public struct SettingsRootView: View {
         }
         .environment(store)
         .searchable(text: $searchText, placement: .sidebar, prompt: "Search settings")
-        .frame(minWidth: 715, minHeight: 560)
+        .frame(
+            minWidth: width.minValue, idealWidth: width.idealValue, maxWidth: width.maxValue,
+            minHeight: minHeight, idealHeight: idealHeight
+        )
+        .background(WindowAccessor { window in
+            // A fixed-width settings window shouldn't offer zoom or full-screen —
+            // both fight a pinned content size. Matches the System Settings feel.
+            if width.isFixed {
+                window.collectionBehavior.insert(.fullScreenNone)
+                window.collectionBehavior.remove(.fullScreenPrimary)
+                window.standardWindowButton(.zoomButton)?.isEnabled = false
+            }
+        })
     }
 
     @ViewBuilder

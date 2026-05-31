@@ -142,6 +142,26 @@ Give panes a `group:` label and they bucket under it in the sidebar, in
 first-appearance order. Panes without a group form the top bucket — the macOS
 idiom for the catch-all "General" section.
 
+## Window sizing
+
+By default the window is **fixed-width** (the macOS System Settings feel): the
+user can't drag it wider or narrower, the zoom button and full-screen are
+disabled, and only the height is resizable. Override per-app:
+
+```swift
+// Fixed (default) — pinned width, resizable height:
+SettingsRootView(appName: "MyApp", width: .fixed(760), sidebarWidth: .fixed(220)) { … }
+
+// Fixed by default but adjustable if the user needs it:
+SettingsRootView(appName: "MyApp",
+                 width: .resizable(min: 715, ideal: 740, max: 960),
+                 sidebarWidth: .resizable(min: 200, ideal: 220, max: 280)) { … }
+```
+
+`width` and `sidebarWidth` each take `.fixed(_)` or `.resizable(min:ideal:max:)`.
+`minHeight` / `idealHeight` are also parameters. For a truly pinned window, pair
+this with `.windowResizability(.contentSize)` on your `Scene` (the demo does).
+
 ## Dynamic / conditional content
 
 The `{ … }` builders support `if`, `if let`, `if/else`, and `for`. For fully

@@ -8,7 +8,9 @@ struct DemoSettings: View {
         SettingsRootView(
             appName: "SettingsKit",
             appSubtitle: "Demo App",
-            logo: Image(systemName: "slider.horizontal.3")
+            logo: Image(systemName: "slider.horizontal.3"),
+            width: .fixed(760),
+            sidebarWidth: .fixed(220)
         ) {
             generalPane
             appearancePane
@@ -26,8 +28,7 @@ struct DemoSettings: View {
             "General",
             systemImage: "gearshape.fill",
             tint: Color(NSColor.systemGray),
-            description: "App-wide behavior, startup, and updates.",
-            group: "App"
+            description: "App-wide behavior, startup, and updates."
         ) {
             SettingsSection("Startup") {
                 Setting.toggle("Launch at login", key: "general.launchAtLogin",
@@ -234,14 +235,12 @@ private struct ThemePickerRow: View {
 
     var body: some View {
         let selection = store.string("appearance.themeName", default: "ocean")
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Theme")
-            HStack(spacing: 12) {
-                ForEach(themes) { theme in
-                    SKPalettePreview(title: theme.name, colors: theme.colors, isSelected: theme.id == selection)
-                        .onTapGesture { store.set(theme.id, for: "appearance.themeName") }
-                }
+        HStack(spacing: 12) {
+            ForEach(themes) { theme in
+                SKPalettePreview(title: theme.name, colors: theme.colors, isSelected: theme.id == selection)
+                    .onTapGesture { store.set(theme.id, for: "appearance.themeName") }
             }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

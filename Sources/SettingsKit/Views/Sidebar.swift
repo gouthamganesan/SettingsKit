@@ -11,6 +11,7 @@ struct SKSettingsSidebar: View {
     let appName: String
     let appSubtitle: String?
     let logo: Image?
+    var columnWidth: SKWindowWidth = .fixed(220)
 
     var body: some View {
         Group {
@@ -23,7 +24,9 @@ struct SKSettingsSidebar: View {
                 }
             }
         }
-        .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 280)
+        .navigationSplitViewColumnWidth(
+            min: columnWidth.minValue, ideal: columnWidth.idealValue, max: columnWidth.maxValue
+        )
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !appName.isEmpty {
                 SKSidebarFooter(appName: appName, appSubtitle: appSubtitle, logo: logo)
