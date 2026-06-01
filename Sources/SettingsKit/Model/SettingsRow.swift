@@ -104,8 +104,10 @@ public extension SettingsRow {
         )
     }
 
-    /// A continuous slider with System-Settings-style end labels and a live
-    /// value readout. Full-width layout.
+    /// A continuous slider, laid out System-Settings-style: the label sits on
+    /// the leading edge and the slider (with its end labels beneath the track)
+    /// sits on the trailing edge. `sliderWidth` fixes the track width so the end
+    /// labels stay aligned to it.
     static func slider(
         _ title: String,
         key: String,
@@ -113,37 +115,25 @@ public extension SettingsRow {
         in range: ClosedRange<Double>,
         leadingLabel: String? = nil,
         trailingLabel: String? = nil,
-        format: String = "%.2f",
+        sliderWidth: CGFloat = 240,
+        subtitle: String? = nil,
         help: String? = nil,
         keywords: [String] = [],
         validate: (@MainActor (Double) -> SKValidationIssue?)? = nil
     ) -> SettingsRow {
         SettingsRow(
-            id: key, title: title, key: key, help: help, keywords: keywords,
-            layout: .full,
+            id: key, title: title, subtitle: subtitle, key: key, help: help, keywords: keywords,
+            layout: .labeled,
             validate: Self.makeValidator(read: { $0.double(key, default: def) }, check: validate),
             content: { store in
                 AnyView(
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 6) {
-                            Text(title)
-                            SKRowAffix(
-                                issue: validate?(store.double(key, default: def)),
-                                isModified: store.isModified(key),
-                                help: help
-                            )
-                            Spacer(minLength: 8)
-                            Text(String(format: format, store.double(key, default: def)))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                        }
-                        SKSlider(
-                            value: store.binding(key, default: def),
-                            in: range,
-                            leadingLabel: leadingLabel ?? Self.trim(range.lowerBound),
-                            trailingLabel: trailingLabel ?? Self.trim(range.upperBound)
-                        )
-                    }
+                    SKSlider(
+                        value: store.binding(key, default: def),
+                        in: range,
+                        leadingLabel: leadingLabel ?? Self.trim(range.lowerBound),
+                        trailingLabel: trailingLabel ?? Self.trim(range.upperBound)
+                    )
+                    .frame(width: sliderWidth)
                 )
             }
         )
@@ -204,35 +194,31 @@ public extension SettingsRow {
         )
     }
 
-    /// A segmented control over string-valued options. Full-width layout so the
-    /// segments get room to breathe.
+    /// A segmented control over string-valued options. Labeled layout — the
+    /// segments sit on the trailing edge, beside the label. Best for 2–4 short
+    /// options; use `.picker` (a pop-up menu) when there are many.
     static func segmented(
         _ title: String,
         key: String,
         default def: String,
         options: [SKOption],
+        subtitle: String? = nil,
         help: String? = nil,
         keywords: [String] = []
     ) -> SettingsRow {
         SettingsRow(
-            id: key, title: title, key: key, help: help, keywords: keywords,
-            layout: .full,
+            id: key, title: title, subtitle: subtitle, key: key, help: help, keywords: keywords,
+            layout: .labeled,
             content: { store in
                 AnyView(
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 6) {
-                            Text(title)
-                            SKRowAffix(isModified: store.isModified(key), help: help)
-                            Spacer(minLength: 0)
+                    Picker("", selection: store.binding(key, default: def)) {
+                        ForEach(options) { option in
+                            Text(option.label).tag(option.value)
                         }
-                        Picker("", selection: store.binding(key, default: def)) {
-                            ForEach(options) { option in
-                                Text(option.label).tag(option.value)
-                            }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.segmented)
                     }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
                 )
             }
         )
@@ -263,26 +249,34 @@ public extension SettingsRow {
         )
     }
 
-    /// A single-line text field. Labeled layout.
+    /// A single-line text field. Labeled layout. `placeholder` is the in-field
+    /// prompt shown when the value is empty (not a visible label). Pass
+    /// `subtitle` to show a gray hint line under the row's label.
     static func textField(
         _ title: String,
         key: String,
         default def: String = "",
         placeholder: String = "",
         width: CGFloat = 220,
+        subtitle: String? = nil,
         help: String? = nil,
         keywords: [String] = [],
         validate: (@MainActor (String) -> SKValidationIssue?)? = nil
     ) -> SettingsRow {
         SettingsRow(
-            id: key, title: title, key: key, help: help, keywords: keywords,
+            id: key, title: title, subtitle: subtitle, key: key, help: help, keywords: keywords,
             layout: .labeled,
             validate: Self.makeValidator(read: { $0.string(key, default: def) }, check: validate),
             content: { store in
                 AnyView(
-                    TextField(placeholder, text: store.binding(key, default: def))
-                        .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: width)
+                    TextField(
+                        "",
+                        text: store.binding(key, default: def),
+                        prompt: placeholder.isEmpty ? nil : Text(placeholder)
+                    )
+                    .textFieldStyle(.roundedBorder)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: width)
                 )
             }
         )

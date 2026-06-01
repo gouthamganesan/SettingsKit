@@ -24,16 +24,23 @@ struct SKRowView: View {
             LabeledContent {
                 row.content(store)
             } label: {
-                HStack(spacing: 6) {
-                    if let title = row.title {
-                        Text(title)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        if let title = row.title {
+                            Text(title)
+                        }
+                        SKRowAffix(
+                            issue: row.validate?(store),
+                            isModified: row.key.map { store.isModified($0) } ?? false,
+                            help: row.help,
+                            helpFootnote: row.helpFootnote
+                        )
                     }
-                    SKRowAffix(
-                        issue: row.validate?(store),
-                        isModified: row.key.map { store.isModified($0) } ?? false,
-                        help: row.help,
-                        helpFootnote: row.helpFootnote
-                    )
+                    if let subtitle = row.subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }

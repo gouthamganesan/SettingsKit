@@ -9,8 +9,16 @@ struct DemoSettings: View {
             appName: "SettingsKit",
             appSubtitle: "Demo App",
             logo: Image(systemName: "slider.horizontal.3"),
-            width: .fixed(760),
-            sidebarWidth: .fixed(220)
+            // Window sizing. `width`/`sidebarWidth` each accept:
+            //   .fixed(W)                          → pinned, not user-resizable
+            //   .resizable(min: …, ideal: …, max: …) → draggable within a range
+            // This demo pins both. To let users resize the window instead, swap to:
+            //   width: .resizable(min: 760, ideal: 840, max: 1100),
+            // (and likewise sidebarWidth: .resizable(min: 200, ideal: 220, max: 300)).
+            // A fixed width also disables the zoom button + full-screen, and a
+            // fixed sidebarWidth locks the divider so it can't be dragged.
+            width: .fixed(860),
+            sidebarWidth: .fixed(232)
         ) {
             generalPane
             appearancePane
@@ -84,7 +92,7 @@ struct DemoSettings: View {
                         help: "Lower values let the desktop show through the window.",
                         keywords: ["transparency", "alpha", "blur"])
                 Setting.slider("Blur radius", key: "appearance.blur", default: 20, in: 0...50,
-                        leadingLabel: "None", trailingLabel: "Max", format: "%.0f")
+                        leadingLabel: "None", trailingLabel: "Max")
             }
         }
     }
@@ -101,7 +109,7 @@ struct DemoSettings: View {
         ) {
             SettingsSection("Font") {
                 Setting.textField("Font family", key: "text.fontFamily", default: "SF Mono",
-                           placeholder: "e.g. JetBrains Mono",
+                           subtitle: "e.g. JetBrains Mono",
                            help: "Name of an installed monospace font.",
                            keywords: ["typeface"]) { value in
                     value.trimmingCharacters(in: .whitespaces).isEmpty
