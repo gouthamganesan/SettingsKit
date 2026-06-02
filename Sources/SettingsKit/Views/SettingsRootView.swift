@@ -79,7 +79,7 @@ public struct SettingsRootView: View {
     }
 
     public var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             SKSettingsSidebar(
                 panes: panes,
                 catalog: catalog,
@@ -92,8 +92,14 @@ public struct SettingsRootView: View {
             )
             .toolbar(removing: .sidebarToggle)
         } detail: {
-            detail
+            // Host the pane in a NavigationStack so `navigationTitle` /
+            // `navigationSubtitle` render as the large in-content heading rather
+            // than going to the (hidden) window titlebar.
+            NavigationStack {
+                detail
+            }
         }
+        .navigationSplitViewStyle(.balanced)
         .environment(store)
         .searchable(text: $searchText, placement: .sidebar, prompt: "Search settings")
         .frame(

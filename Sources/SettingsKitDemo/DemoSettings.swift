@@ -214,7 +214,6 @@ struct DemoSettings: View {
             }
             SettingsSection("Links") {
                 Setting.button("View on GitHub", id: "about.github", systemImage: "link") {}
-                Setting.button("Documentation", id: "about.docs", systemImage: "book") {}
             }
         }
     }

@@ -23,5 +23,8 @@ struct SettingsKitDemoApp: App {
             DemoSettings()
         }
         .windowResizability(.contentSize)
+        // Unified titlebar so the chrome blends into the content — the macOS
+        // System Settings feel. Pairs with SettingsKit hiding the title text.
+        .windowToolbarStyle(.unified)
     }
 }

@@ -1,11 +1,16 @@
 # SettingsKit for macOS
 
+[![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue.svg)](https://developer.apple.com/macos/)
+[![Swift](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
+[![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
+
 A drop-in, **data-driven** settings layer for macOS apps. Describe your settings
 as data — panes, sections, controls — and SettingsKit renders the whole
-experience: a System-Settings-style sidebar, live search, grouped panes, hero
-cards, validation badges, modification dots, per-row reset, and persistence.
-Every keyed control auto-saves to `UserDefaults`. No view-model, no `@AppStorage`
-plumbing.
+experience: a System-Settings-style sidebar with traffic lights over it, a large
+pinned pane heading, live search, grouped panes, validation badges, modification
+dots, per-row and per-pane reset, and persistence. Every keyed control auto-saves
+to `UserDefaults`. No view-model, no `@AppStorage` plumbing.
 
 ```swift
 import SettingsKit
@@ -19,7 +24,7 @@ SettingsRootView(appName: "MyApp", appSubtitle: "Preferences") {
         }
     }
     SettingsPane("Appearance", systemImage: "paintpalette.fill", tint: .purple,
-                 group: "Visual") {
+                 description: "Theme and transparency.", group: "Visual") {
         SettingsSection("Theme") {
             Setting.color("Accent", key: "accent", default: .blue)
             Setting.slider("Opacity", key: "opacity", default: 1, in: 0.3...1)
@@ -30,15 +35,54 @@ SettingsRootView(appName: "MyApp", appSubtitle: "Preferences") {
 
 That's a complete, searchable, persistent settings window.
 
+## Contents
+
+- [Install](#install) · [A complete app](#a-complete-app) · [Run the demo](#run-the-demo)
+- [Concepts](#concepts) · [Controls](#controls) · [Validation](#validation)
+- [Persistence](#persistence) · [Search](#search) · [Sidebar grouping](#sidebar-grouping)
+- [Pane headers](#pane-headers) · [Window sizing](#window-sizing) · [Dynamic content](#dynamic--conditional-content)
+- [Design-system components](#design-system-components) · [Footprint](#footprint) · [Requirements](#requirements)
+
 ## Install
 
 Swift Package Manager. Add the package and depend on the `SettingsKit` product:
 
 ```swift
-.package(url: "https://github.com/youruser/SettingsKit.git", from: "1.0.0")
+.package(url: "https://github.com/gouthamganesan/SettingsKit.git", from: "1.0.0")
 ```
 
-Requires **macOS 14+**, Swift 6.
+In Xcode: **File ▸ Add Package Dependencies…**, paste the URL, and add the
+`SettingsKit` library to your app target.
+
+## A complete app
+
+`SettingsRootView` is just a view — drop it into a `Scene`. Two scene modifiers
+give it the System Settings feel: `.windowToolbarStyle(.unified)` (renders the
+pane title as the large heading and keeps the chrome clean) and
+`.windowResizability(.contentSize)` (pins the window to its content).
+
+```swift
+import SwiftUI
+import SettingsKit
+
+@main
+struct MyApp: App {
+    var body: some Scene {
+        WindowGroup("MyApp Settings") {
+            SettingsRootView(appName: "MyApp", appSubtitle: "Preferences") {
+                SettingsPane("General", systemImage: "gearshape.fill", tint: .gray,
+                             description: "App-wide behavior.") {
+                    SettingsSection("Startup") {
+                        Setting.toggle("Launch at login", key: "launchAtLogin")
+                    }
+                }
+            }
+        }
+        .windowToolbarStyle(.unified)        // large pane heading + clean chrome
+        .windowResizability(.contentSize)    // pinned, System-Settings-style window
+    }
+}
+```
 
 ## Run the demo
 
@@ -56,8 +100,8 @@ The model is three nested value types, built with result builders:
 | Type | Role |
 |------|------|
 | `SettingsRootView` | The window. Renders sidebar + search + detail. Owns the `SettingsStore`. |
-| `SettingsPane` | One sidebar destination: title, SF Symbol, tint, optional hero, optional `group`. |
-| `SettingsSection` | A `Form` section with optional header/footer. |
+| `SettingsPane` | One sidebar destination: title, SF Symbol, `tint`, optional `description` (the heading subtitle), optional `group`. |
+| `SettingsSection` | A `Form` section with optional `header`/`footer`. |
 | `Setting` | The control namespace — `Setting.toggle`, `Setting.slider`, … (a typealias for `SettingsRow`). |
 
 ## Controls
@@ -124,6 +168,8 @@ The store also drives:
 - **Modification dots** — a row whose value differs from its default shows an
   accent dot.
 - **Per-row reset** — right-click any keyed row → *Reset to Default*.
+- **Per-pane reset** — the heading's circular reset button rolls back every key
+  in that pane (enabled only when the pane has changes).
 - **Reset everything** — `SettingsStore.standard.resetAll()`.
 
 Read values elsewhere in your app via `store.bool("key", default:)`,
@@ -141,6 +187,18 @@ the matching pane on selection. Nothing to wire.
 Give panes a `group:` label and they bucket under it in the sidebar, in
 first-appearance order. Panes without a group form the top bucket — the macOS
 idiom for the catch-all "General" section.
+
+## Pane headers
+
+Each pane leads with a System-Settings-style heading: the pane title as the
+large in-content heading, its `description` as the subtitle, and a circular
+**reset** button on the trailing edge. The title is rendered natively via
+`navigationTitle` / `navigationSubtitle`, so it stays pinned while the form
+scrolls, and the traffic lights sit over a full-height sidebar.
+
+This look needs `.windowToolbarStyle(.unified)` on your `Scene` (see
+[A complete app](#a-complete-app)) — the unified toolbar is what lays the
+title/subtitle out as the heading.
 
 ## Window sizing
 
@@ -160,7 +218,7 @@ SettingsRootView(appName: "MyApp",
 
 `width` and `sidebarWidth` each take `.fixed(_)` or `.resizable(min:ideal:max:)`.
 `minHeight` / `idealHeight` are also parameters. For a truly pinned window, pair
-this with `.windowResizability(.contentSize)` on your `Scene` (the demo does).
+this with `.windowResizability(.contentSize)` on your `Scene`.
 
 ## Dynamic / conditional content
 
@@ -180,6 +238,30 @@ The building blocks are public if you want them à la carte: `SKBanner`,
 `SKPaneHeader`, `SKPalettePreview`, `SKHelpTooltip`, and `SKTokens` (spacing,
 radii, accent). Set `SKTokens.accent` once to brand the kit.
 
+## Footprint
+
+SettingsKit is small. Built in release and stripped like a shipping app, it adds
+roughly **~150 KB** of compiled code to your binary (measured: ~145 KB in
+`__text`). SwiftUI, AppKit, and the Swift runtime all ship with macOS, so they
+add **zero** — the only cost is SettingsKit's own statically-linked code. There
+are no third-party dependencies.
+
+To reproduce the measurement:
+
+```bash
+swift build -c release
+strip -rSTx .build/release/SettingsKitDemo -o /tmp/sk-stripped
+size -m /tmp/sk-stripped     # inspect the __TEXT segment
+```
+
+## Requirements
+
+- **macOS 14+**, **Swift 6**, no third-party dependencies.
+- The large pinned pane heading is the modern System Settings treatment that
+  macOS renders for a `navigationTitle` under the macOS 26 SDK. On earlier
+  systems the title still appears (in the unified toolbar), just without the
+  oversized heading. Build with the latest Xcode for the look in the screenshots.
+
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
