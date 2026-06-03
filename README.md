@@ -35,6 +35,11 @@ SettingsRootView(appName: "MyApp", appSubtitle: "Preferences") {
 
 That's a complete, searchable, persistent settings window.
 
+> **🧪 Early days — come kick the tyres.** SettingsKit is new and looking for
+> people to build with it. If you drop it into an app, [run the demo](#run-the-demo),
+> or just read the API and have thoughts, I'd genuinely love to hear them. See
+> [Try it & share feedback](#try-it--share-feedback).
+
 ## Contents
 
 - [Install](#install) · [A complete app](#a-complete-app) · [Run the demo](#run-the-demo)
@@ -42,6 +47,7 @@ That's a complete, searchable, persistent settings window.
 - [Persistence](#persistence) · [Search](#search) · [Sidebar grouping](#sidebar-grouping)
 - [Pane headers](#pane-headers) · [Window sizing](#window-sizing) · [Dynamic content](#dynamic--conditional-content)
 - [Design-system components](#design-system-components) · [Footprint](#footprint) · [Requirements](#requirements)
+- [Try it & share feedback](#try-it--share-feedback)
 
 ## Install
 
@@ -261,6 +267,46 @@ size -m /tmp/sk-stripped     # inspect the __TEXT segment
   macOS renders for a `navigationTitle` under the macOS 26 SDK. On earlier
   systems the title still appears (in the unified toolbar), just without the
   oversized heading. Build with the latest Xcode for the look in the screenshots.
+
+## Try it & share feedback
+
+SettingsKit is young, and the fastest way to make it better is to have real
+people put it in front of real settings windows. **You're invited.**
+
+**The ask is small:** add the package, render one pane, and tell me how it felt.
+
+```swift
+.package(url: "https://github.com/gouthamganesan/SettingsKit.git", from: "1.0.0")
+```
+
+Or just clone and run the worked example — no setup, no account:
+
+```bash
+git clone https://github.com/gouthamganesan/SettingsKit.git
+cd SettingsKit && swift run SettingsKitDemo
+```
+
+Things I'd love to hear, however small:
+
+- **Did the data-driven model click?** Could you express your app's settings as
+  panes/sections/controls, or did you hit a wall?
+- **What's missing?** A control type, a layout, an escape hatch — tell me.
+- **Does it feel native?** Spacing, headers, search, reset — where does it break
+  the System Settings illusion?
+- **Rough edges** — confusing API, a default that surprised you, a doc that lied.
+
+**How to reach me:**
+
+- 🐛 [Open an issue](https://github.com/gouthamganesan/SettingsKit/issues) — bugs,
+  feature ideas, or just "here's what tripped me up." No template, no ceremony.
+- 💬 [Start a discussion](https://github.com/gouthamganesan/SettingsKit/discussions)
+  for questions, show-and-tell, or design debates.
+- 🔧 **PRs welcome.** Small fixes, new controls, doc tweaks — all fair game. If
+  it's a bigger idea, open an issue first so we can shape it together.
+- ⭐ If it saved you time, a star helps others find it.
+
+No contribution is too small, and "I tried it and bounced off because…" is some
+of the most valuable feedback there is. Thanks for taking a look.
 
 ## License
 
